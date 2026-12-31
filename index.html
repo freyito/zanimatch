@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Zanimatch</title>
+<meta name="theme-color" content="#4A2140">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zanimatch">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root { --ink: #4A2140; --accent: #C2255C; --gold: #FFD98A; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+body { font: 600 16px/1.3 Roboto, "Segoe UI", sans-serif; color: var(--ink); background: linear-gradient(#FFECD6, #FFC9D6); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; touch-action: none; }
+button { font: inherit; color: #fff; background: var(--ink); border: 0; border-radius: 14px; padding: 12px 16px; min-height: 48px; }
+button:active { filter: brightness(.85); }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+#heat { position: fixed; inset: 0; background: linear-gradient(#FFC43D, #FF6B4A); opacity: 0; transition: opacity .3s; }
+#game { position: relative; height: 100%; max-width: 640px; margin: auto; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 7px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bar button { width: 48px; padding: 0; font-size: 22px; flex: none; }
+#level, #moves { font-size: 19px; white-space: nowrap; }
+#score { flex: 1; text-align: center; font-size: 15px; }
+#track { height: 10px; margin-top: 3px; border-radius: 5px; background: #fff; overflow: hidden; }
+#fill { height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.count { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: clamp(18px, 6.4vw, 24px); flex: 1; min-width: 0; }
+.count div { color: #fff; border-radius: 12px; padding: 4px 6px; text-align: center; white-space: nowrap; }
+#chips { background: #2465B0; flex: 0 1 128px; } #mult { background: #C92A44; flex: 0 1 84px; }
+#strip { display: flex; flex-wrap: wrap; justify-content: center; min-height: 40px; align-items: center; font-size: 14px; }
+#strip img { display: block; padding: 1.5px; }
+#rule { align-self: center; color: #fff; border-radius: 12px; padding: 5px 12px; font-size: 14px; text-align: center; }
+#space { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#stage { position: relative; background: #ffffff80; border-radius: 16px; flex: none; }
+#board { position: absolute; inset: 6px; overflow: hidden; border-radius: 10px; }
+#fx { position: absolute; inset: 6px; pointer-events: none; }
+.piece { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; will-change: transform; }
+.piece > div { width: 100%; height: 100%; position: relative; }
+.piece img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.piece b { position: absolute; left: 51%; top: 52%; width: 42%; height: 42%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; }
+.hint { z-index: 4; }
+.hint > div::after { content: ""; position: absolute; inset: 2%; border: 3px solid var(--accent); border-radius: 24%; box-shadow: 0 0 0 2px #fff, 0 0 0 2px #fff inset; }
+#cursor { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; border: 4px solid var(--accent); border-radius: 24%; box-shadow: 0 0 0 2px #fff inset; z-index: 6; }
+#belt { position: absolute; left: 0; top: 0; width: 100%; height: 12.5%; background: #D9822B; border-radius: 12px; }
+.banner { position: absolute; white-space: nowrap; font-weight: 900; text-shadow: 0 0 6px var(--ink), 0 0 6px var(--ink), 0 0 10px var(--ink); z-index: 9; pointer-events: none; }
+
+#tip { position: absolute; left: 12px; right: 12px; z-index: 20; background: #fff; border-radius: 16px; padding: 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 24px #4a214066; font-weight: 400; pointer-events: none; }
+#tip img { width: 68px; flex: none; }
+#tip b, .offer b { display: block; font-size: 17px; }
+#tip i { font-size: 14px; }
+
+.layer { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); overflow: auto; touch-action: pan-y; }
+#modal { background: #4A2140B3; z-index: 30; }
+#card { background: #fff; border-radius: 20px; padding: 20px 14px; width: 100%; max-width: 440px; max-height: 100%; overflow: auto; text-align: center; margin: auto; }
+#card h2 { font-size: 21px; white-space: pre-line; }
+#card > button { margin: 14px 5px 0; background: var(--accent); font-size: 18px; padding: 12px 22px; }
+#card > .offer { display: flex; width: 100%; align-items: center; gap: 12px; margin-top: 10px; padding: 8px 12px 8px 8px; text-align: left; font-size: 16px; color: var(--ink); background: #FFF3E0; border: 2px solid var(--accent); font-weight: 400; }
+.offer img { width: 76px; flex: none; }
+#wheel { width: min(100%, 300px); margin-top: 10px; }
+#home { z-index: 40; background: linear-gradient(#4A2140, #96285C); }
+#home > div { width: 100%; max-width: 440px; text-align: center; margin: auto; }
+.row { display: flex; justify-content: center; gap: 1.5%; margin-bottom: 14px; }
+.row > * { flex: 1; min-width: 0; }
+.letter { aspect-ratio: .85; display: flex; align-items: center; justify-content: center; border: 2px solid var(--gold); border-radius: 22%; color: #fff; font-weight: 900; font-size: min(8vw, 34px); }
+#home p { color: #FFE3EE; font-size: 17px; margin: 4px 0 18px; }
+#home button { display: block; width: min(100%, 300px); margin: 0 auto 10px; border: 2px solid var(--gold); background: #6B3FA0; }
+#home button:first-of-type { background: var(--accent); font-size: 21px; padding: 15px; }
+</style>
+</head>
+<body>
+<div id="heat"></div>
+<main id="game">
+  <div class="bar"><span id="level"></span><div id="score"><span id="points"></span><div id="track"><div id="fill"></div></div></div><span id="moves"></span></div>
+  <div class="bar"><button id="toHome" aria-label="Accueil">🏠</button><div class="count"><div id="chips"></div>×<div id="mult"></div></div><button id="sound"></button></div>
+  <div id="strip"></div>
+  <div id="rule"></div>
+  <div id="space"><div id="stage"><div id="board"></div><canvas id="fx"></canvas></div></div>
+  <div id="tip" hidden></div>
+</main>
+<div id="modal" class="layer" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+<div id="home" class="layer" hidden></div>
+<script src="data.js"></script>
+<script src="rules.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
